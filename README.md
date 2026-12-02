@@ -3,8 +3,8 @@
 ## Tracking Quit Rates in Accommodation and Food Services
 
 **Author:** Jason Staats  
-**Period:** January 2016 through September 2026  
-**Updated:** November 2026
+**Period:** January 2016 through October 2026  
+**Updated:** December 2026
 
 ## Overview
 
@@ -12,13 +12,13 @@ This project examines monthly, seasonally adjusted quits rates in accommodation 
 
 The analysis tracks how quits rates have changed since the pandemic-era surge in voluntary separations and how recent observations compare with pre-pandemic levels. It also explores remaining seasonality, persistence, and the performance of several forecasting approaches.
 
-The project serves as a companion to *Up or On the Rocks?*, which examines employment levels in the same sector.
+The project serves as a companion to Up or On the Rocks?, which tracks employment in the food services and drinking places subsector.
 
 ## Data Source
 
 - **Series:** JTS720000000000000QUR, Quits Rate, Accommodation and Food Services (NAICS 72)
 - **Provider:** U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey (JOLTS)
-- **Period:** January 2016 through September 2026
+- **Period:** January 2016 through October 2026
 - **Frequency:** Monthly
 - **Units:** Quits rate as a percentage of employment
 - **Seasonal adjustment:** Applied by BLS
@@ -26,7 +26,7 @@ The project serves as a companion to *Up or On the Rocks?*, which examines emplo
 
 The quits rate measures voluntary separations during the month as a percentage of employment. Layoffs are not counted as quits. The series can offer insight into workers’ willingness to leave their jobs without directly measuring their reasons for doing so.
 
-The notebook checks that all 129 monthly observations in the analysis period are present, with no duplicate or unexpected dates.
+The notebook checks that all 130 monthly observations in the analysis period are present, with no duplicate or unexpected dates.
 
 JOLTS estimates are subject to revision. Rerunning the notebook can change historical observations and model results.
 
@@ -44,11 +44,11 @@ Observations outside the February through October 2020 window remain unchanged.
 
 1. **Full series:** Historical quits rates with a linear trend overlay.
 2. **Interpolation comparison:** Original observations alongside the interpolated series.
-3. **Seasonality:** Calendar-month averages, annual overlays, and an STL estimated seasonal component.
+3. **Seasonality:** Calendar-month averages for the 10 complete years from 2016 through 2025, annual overlays through October 2026, and the seasonal component estimated by STL.
 4. **Autocorrelation:** ACF through 36 monthly lags, with approximate 95% white-noise reference bounds.
 5. **STL decomposition:** Interpolated input, estimated trend, estimated seasonal component, and residual.
 6. **Model validation:** Forecasts for 2025 compared using mean absolute error.
-7. **2026 forecast:** A model fitted through December 2025, compared with actual observations through September 2026.
+7. **2026 forecast:** ARIMA(0,1,1) fitted through December 2025, with 80% and 95% prediction intervals. Monthly forecasts are compared with actual quits rates through October 2026.
 
 ## Forecasting Approach
 
@@ -98,15 +98,13 @@ The forecast uses the current historical data download, which may contain revisi
 
 ## Key Findings
 
-- September 2026 recorded a quits rate of **5.0%**, up from **3.6% in August**, an increase of **1.4 percentage points**.
-- September’s rebound interrupts the recent decline, but one observation does not establish a sustained reversal.
-- Monthly averages range from approximately **4.63% to 4.85%**, a spread of about **0.22 percentage points**.
-- January through September averages include 2026 observations, while October through December averages end in 2025. Unequal coverage and interpolation can influence these comparisons.
-- The already seasonally adjusted series does not show a clear, stable remaining annual pattern. Larger recent STL seasonal fluctuations caution against describing remaining seasonality as uniformly weak.
-- The ACF shows substantial persistence. Because it uses the interpolated level series, it can reflect longer-term movements and smoothing as well as serial dependence.
-- The estimated STL trend remains downward at the end of the sample. Much of September’s rebound appears in the residual component.
-- ARIMA(0,1,1) produces the lowest 2025 validation MAE among the evaluated models, but none captures the timing and magnitude of that year’s swings.
-- The flat 2026 forecast does not reproduce the decline through August or September’s rebound. Prediction interval coverage alone does not establish accurate forecasting.
+- The quits rate rose from **3.6% in August 2026 to 5.1% in September**, an increase of **1.5 percentage points**, before easing to **4.8% in October**. October remained near the upper end of the 2016–2019 range. It is still too early to tell whether the September rebound marks a sustained reversal.
+- Calendar-month averages range from **4.65% in October to 4.92% in June**, a spread of **0.27 percentage points**. Each average uses one value per year from **2016 through 2025**. The February through October averages include interpolated values for 2020.
+- The seasonally adjusted series shows no clear, stable remaining annual pattern. The seasonal component estimated by STL fluctuates more near the end of the sample.
+- The ACF shows substantial persistence. Longer-term movements and smoothing from interpolation can both contribute to the gradual decline in autocorrelation across lags.
+- The estimated STL trend rose gradually from **4.24% in January 2026 to 4.37% in October**. The observed rates in September and October exceeded the sum of their estimated trend and seasonal components by **0.68** and **0.51 percentage points**, respectively.
+- **ARIMA(0,1,1)** had the lowest 2025 validation MAE at **0.637 percentage points**, about **12.1% lower** than the Naive benchmark. None of the evaluated models captured the timing and magnitude of the 2025 swings.
+- The fixed 2026 forecast was **4.53%** each month. October’s observed rate was **0.27 percentage points above forecast**, and the January through October MAE was **0.48 percentage points**. Eight of ten observations fell within the 80% prediction intervals, with July and August below their lower bounds. All ten fell within the 95% intervals.
 
 ## Tools and Dependencies
 
@@ -122,7 +120,7 @@ The notebook also imports Python’s built-in `json` module, which does not requ
 
 ## Reproducing the Analysis
 
-1. Clone or download the repository and open `walk_in_september.ipynb` in Jupyter Notebook.
+1. Clone or download the repository and open `walk_in_october.ipynb` in Jupyter Notebook.
 
 2. Install the required packages in the notebook’s Python environment:
 
@@ -138,11 +136,11 @@ The notebook also imports Python’s built-in `json` module, which does not requ
 
 4. Restart the kernel and run all cells in order.
 
-5. Save the notebook with its outputs. Restore the API-key placeholder before sharing or committing the file.
+5. After all cells finish running, restore the API-key placeholder in the first code cell. Then save the notebook with its outputs before sharing or committing it.
 
 The saved notebook explicitly uses `verify=certifi.where()` in the API request to select a certificate bundle while keeping TLS verification enabled.
 
-The analysis cutoff and expected date range both end at September 2026. Updating to a later month requires changing both settings and reviewing the narrative and chart labels.
+The analysis runs through October 2026. The first code cell sets `data_end = pd.Timestamp("2026-10-01")` and uses that value both to filter the observations and to validate the expected monthly dates. To include a later month in 2026, change `data_end` to the first day of that month and rerun the notebook. For a later year, also update `endyear` in the BLS API request. Review the narrative and chart labels against the new outputs.
 
 ## Interpretation and Limitations
 
@@ -151,13 +149,13 @@ The analysis cutoff and expected date range both end at September 2026. Updating
 - Monthly averages alone do not demonstrate a recurring seasonal pattern.
 - ACF and STL results are descriptive tools, not independent evidence of a particular forecasting model’s superiority.
 - Model selection uses a single validation year.
-- The notebook plots 2026 observations against the forecast but does not calculate a separate 2026 MAE or interval-coverage summary.
+- The January through October 2026 MAE is **0.48 percentage points**. Eight of the ten observations fell within the 80% prediction intervals, and all ten fell within the 95% intervals. These results cover the first ten months of the 12-month forecast.
 - Forecast intervals reflect the fitted model and its assumptions.
 
 ## Future Updates
 
-Future editions can extend the comparison as additional 2026 observations become available.
+Future editions can extend the forecast comparison through November and December 2026 as those observations become available.
 
-The training cutoff remains December 2025, but rerunning the notebook repeats model selection and fitting using the latest historical data. Preserve the saved forecast results if the goal is to evaluate an unchanged forecast across editions. Revised forecasts should be identified separately.
+The 2026 forecast uses data through December 2025. Each rerun repeats model selection and fitting using the latest historical data, so BLS revisions can change the forecast. To evaluate the same forecast across editions, compare new observations with the saved point forecast and its 80% and 95% prediction intervals. Label any revised forecast separately.
 
 **Jason Staats**
